@@ -1,0 +1,59 @@
+from fastapi import status
+
+class AppException(Exception):
+    def __init__(
+        self,
+        message: str,
+        status_code: int,
+        error_code: str
+        ):
+
+        self.message = message,
+        self.status_code = status_code
+        self.error_code = error_code
+        super().__init__(message)
+
+
+
+class EmailAlreadyExistsException(AppException):
+
+    def __init__(self):
+
+        super().__init__(
+            message="Email already exists.",
+            status_code=status.HTTP_409_CONFLICT,
+            error_code="EMAIL_ALREADY_EXISTS",
+        )
+
+
+class UsernameAlreadyExistsException(AppException):
+
+    def __init__(self):
+
+        super().__init__(
+            message="Username already exists.",
+            status_code=status.HTTP_409_CONFLICT,
+            error_code="USERNAME_ALREADY_EXISTS",
+        )
+
+
+class InvalidCredentialsException(AppException):
+
+    def __init__(self):
+
+        super().__init__(
+            message="Invalid email or password.",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            error_code="INVALID_CREDENTIALS",
+        )
+
+
+class UserNotFoundException(AppException):
+
+    def __init__(self):
+
+        super().__init__(
+            message="User not found.",
+            status_code=status.HTTP_404_NOT_FOUND,
+            error_code="USER_NOT_FOUND",
+        )

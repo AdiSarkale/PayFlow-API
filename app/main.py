@@ -9,6 +9,7 @@ from app.core.logging import logger
 from app.db.session import SessionLocal
 from app.db.connection import engine
 from app.db.health import check_database
+from app.core.handlers import register_exception_handlers
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,6 +33,7 @@ app = FastAPI(
     lifespan = lifespan
 )
 
+register_exception_handlers(app)
 
 @app.get("/")
 async def root():
