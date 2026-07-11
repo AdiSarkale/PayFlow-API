@@ -1,0 +1,59 @@
+from fastapi import FastAPI
+
+from contextlib import asynccontextmanager
+
+from sqlalchemy import text
+
+from app.core.config import settings
+from app.core.logging import logger
+from app.db.session import SessionLocal
+from app.db.connection import engine
+from app.db.health import check_database
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info('Starting PayFlow API...')
+
+    database_connected = check_database(engine)
+    if database_connected:
+        logger.info("Database Connected")
+    else:
+        logger.error("Database Connection Failed")
+
+    yield
+
+    logger.info('Shutting Down')
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.VERSION,
+    description="Production-grade Digital Wallet Backend",
+    lifespan = lifespan
+)
+
+
+@app.get("/")
+async def root():
+    return {
+        "message": "Welcome to PayFlow API"
+    }
+
+
+@app.get("/health")
+async def health():
+
+    try:
+        async with SessionLocal() as session:
+            await session.execute(text("SELECT 1"))
+
+        database = "connected"
+
+    except Exception:
+        database = "disconnected"
+
+    return {
+        "status": "healthy",
+        "database": database,
+        "version": settings.VERSION,
+    }
