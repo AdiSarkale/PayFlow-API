@@ -22,7 +22,7 @@ class AuthRepository:
         ):
 
         statement = select(User).where(User.email == email)
-        query = db.execute(statement)
+        query = await db.execute(statement)
         return query.scalar_one_or_none()
 
     @staticmethod
@@ -32,8 +32,8 @@ class AuthRepository:
         ):
 
         statement = select(User).where(User.username == username)
-        query = db.execute(statement)
-        return query.scala_one_or_none()
+        query = await db.execute(statement)
+        return query.scalar_one_or_none()
 
     @staticmethod
     async def get_by_id(
@@ -41,7 +41,7 @@ class AuthRepository:
         id: str
         ):
         statement= select(User).where(User.id == id)
-        query = db.execute(statement)
+        query = await db.execute(statement)
         return query.scalar_one_or_none()
 
     @staticmethod

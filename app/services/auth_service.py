@@ -5,6 +5,7 @@ from app.models.user import User
 from app.schemas.auth import RegisterRequest,LoginRequest,UserResponse
 from app.utils.security import PasswordHasher
 from app.core.exceptions import EmailAlreadyExistsException,UsernameAlreadyExistsException
+from app.schemas.common import ApiResponse
 
 class AuthService:
 
@@ -14,12 +15,12 @@ class AuthService:
         data: User
         ):
 
-        existing_mail = AuthRepository.get_by_mail(db,data.email)
+        existing_mail = await AuthRepository.get_by_mail(db,data.email)
 
         if existing_mail:
             raise EmailAlreadyExistsException()
 
-        existing_username = AuthRepository.get_by_username(db,data.username)
+        existing_username = await AuthRepository.get_by_username(db,data.username)
 
         if existing_username:
             raise UsernameAlreadyExistsException()
@@ -32,6 +33,8 @@ class AuthService:
             password = hashed_password
             )
 
-        user = AuthRepository.create(db,user)
+        user = await AuthRepository.create(db,user)
 
-        return UserResponse.model_validate(user)
+        response = UserResponse.model_validate(user)
+
+        return ApiResponse(success=False, message='User Registered Successfully', data=response)

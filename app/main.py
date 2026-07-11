@@ -11,6 +11,8 @@ from app.db.connection import engine
 from app.db.health import check_database
 from app.core.handlers import register_exception_handlers
 
+from app.api.v1 import api_router
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info('Starting PayFlow API...')
@@ -34,6 +36,9 @@ app = FastAPI(
 )
 
 register_exception_handlers(app)
+
+
+app.include_router(api_router,prefix='/api/v1')
 
 @app.get("/")
 async def root():
