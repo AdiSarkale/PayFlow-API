@@ -2,10 +2,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.auth_repository import AuthRepository
 from app.models.user import User
-from app.schemas.auth import RegisterRequest,LoginRequest,UserResponse
-from app.utils.security import PasswordHasher
-from app.core.exceptions import EmailAlreadyExistsException,UsernameAlreadyExistsException
+from app.schemas.auth import RegisterRequest,LoginRequest,UserResponse, LoginResponse
+from app.utils.security import PasswordHasher, JWTManager
+from app.core.exceptions import EmailAlreadyExistsException,UsernameAlreadyExistsException, InvalidCredentialsException, UserInactiveException
 from app.schemas.common import ApiResponse
+
 
 class AuthService:
 
@@ -37,4 +38,24 @@ class AuthService:
 
         response = UserResponse.model_validate(user)
 
-        return ApiResponse(success=False, message='User Registered Successfully', data=response)
+        return ApiResponse(success=True, message='User Registered Successfully', data=response)
+
+    @staticmethod
+    async def login(db: AsyncSession, data: LoginRequest) -> LoginRequest:
+        user = await AuthRepository.get_by_mail(db,data.email)
+
+        if not user:
+            raise InvalidCredentialsException()
+
+        is_valid = PasswordHasher.verify_hash(data.password, user.password)
+
+        if not is_valid:
+            raise InvalidCredentialsException()
+
+        if not user.is_active:
+            raise UserInactiveException()
+
+        token = JWTManager.create_access_token(user.id,user.role.value)
+
+
+        return LoginResponse(access_token=token,token_type= "Bearer")

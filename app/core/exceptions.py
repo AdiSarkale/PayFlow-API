@@ -57,3 +57,24 @@ class UserNotFoundException(AppException):
             status_code=status.HTTP_404_NOT_FOUND,
             error_code="USER_NOT_FOUND",
         )
+
+
+class UserInactiveException(AppException):
+
+    def __init__(self):
+
+        super().__init__(
+            message="User is inactive",
+            status_code=status.HTTP_404_NOT_FOUND,
+            error_code="INACTIVE_USER",
+        )
+
+class InvalidTokenException(AppException):
+
+    def __init__(self):
+
+        super().__init__(
+            message="User Token Invalid",
+            status_code=status.HTTP_424_FAILED_DEPENDENCY,
+            error_code="INVALID_TOKEN",
+        )

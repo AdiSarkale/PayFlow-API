@@ -26,6 +26,10 @@ class RegisterRequest(BaseModel):
             raise ValueError("Password Doesn't Match")
         return self
 
+class AuthLoginRequst(BaseModel):
+    username: EmailStr
+    password: str
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
@@ -41,3 +45,6 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class LoginResponse(BaseModel):
+    access_token : str
+    token_type :str = "Bearer"

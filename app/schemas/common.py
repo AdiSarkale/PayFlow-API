@@ -4,7 +4,7 @@ from pydantic.generics import GenericModel
 
 T = TypeVar("T")
 
-class ApiResponse(BaseModel, Generic(T)):
+class ApiResponse(BaseModel, Generic[T]):
 
     success : bool
     message : str
