@@ -1,6 +1,6 @@
 from sqlalchemy import String, Boolean, DateTime, func
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 from app.models.Enums import UserRole
 from datetime import datetime
@@ -19,3 +19,5 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean,default=True)
     created_at: Mapped[datetime]= mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), server_onupdate=func.now())
+
+    wallet = relationship('Wallet', back_populates='user', uselist=False)

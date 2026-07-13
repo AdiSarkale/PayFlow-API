@@ -78,3 +78,12 @@ class InvalidTokenException(AppException):
             status_code=status.HTTP_424_FAILED_DEPENDENCY,
             error_code="INVALID_TOKEN",
         )
+
+class PermissionDeniedException(AppException):
+
+    def __init__(self):
+        super.__init__(
+        message = 'Permission Denied',
+        status_code = 403,
+        error_code = 'PERMISSION_DENIED'
+          )

@@ -5,3 +5,11 @@ class UserRole(str, Enum):
     CUSTOMER = 'CUSTOMER'
     SUPPORT = "SUPPORT"
     AUDITOR = 'AUDITOR'
+
+class Currency(str, Enum):
+    INR = 'INR'
+
+class WalletStatus(str,Enum):
+    ACTIVE = 'ACTIVE'
+    FROZEN = 'FROZEN'
+    CLOSED = 'CLOSED'

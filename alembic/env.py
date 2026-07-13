@@ -5,7 +5,7 @@ from sqlalchemy import pool
 
 from app.db.base import Base
 from app.core.config import settings
-
+import app.models
 from alembic import context
 
 # this is the Alembic Config object, which provides
