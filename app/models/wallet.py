@@ -26,13 +26,13 @@ class Wallet(Base):
 
     sent_transactions = relationship(
     "Transaction",
-    foreign_keys="Transaction.sender_wallet_id",
+    foreign_keys="Transaction.sender_wallet_number",
     back_populates="sender_wallet",
     )
 
     received_transactions = relationship(
         "Transaction",
-        foreign_keys="Transaction.receiver_wallet_id",
+        foreign_keys="Transaction.receiver_wallet_number",
         back_populates="receiver_wallet",
     )
 

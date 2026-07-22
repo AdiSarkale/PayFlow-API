@@ -14,8 +14,8 @@ class Transaction(Base):
 
     id: Mapped[int] = mapped_column(Integer,primary_key=True)
     reference: Mapped[str] = mapped_column(String(60),unique=True,index=True, nullable=False)
-    sender_wallet_id : Mapped[int] = mapped_column(Integer, ForeignKey('wallet.id'),index=True, nullable=False)
-    receiver_wallet_id : Mapped[int] = mapped_column(Integer, ForeignKey('wallet.id'),index=True, nullable=False)
+    sender_wallet_number : Mapped[str] = mapped_column(String(50), ForeignKey('wallet.wallet_number'),index=True, nullable=False)
+    receiver_wallet_number : Mapped[str] = mapped_column(String(50), ForeignKey('wallet.wallet_number'),index=True, nullable=False)
     amount : Mapped[Decimal] = mapped_column(DECIMAL(18,2), nullable=False)
     currency: Mapped[Currency] = mapped_column(Enum(Currency,name='currency',create_type=False), default=Currency.INR, nullable=False)
     type: Mapped[TransactionTypes] = mapped_column(Enum(TransactionTypes), default=TransactionTypes.TRANSFER, nullable=False)
@@ -27,12 +27,12 @@ class Transaction(Base):
 
     sender_wallet = relationship(
         'Wallet',
-        foreign_keys=[sender_wallet_id],
+        foreign_keys=[sender_wallet_number],
         back_populates='sent_transactions'
         )
 
     receiver_wallet = relationship(
         'Wallet',
-        foreign_keys=[receiver_wallet_id],
+        foreign_keys=[receiver_wallet_number],
         back_populates='received_transactions'
         )

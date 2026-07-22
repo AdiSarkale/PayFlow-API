@@ -62,3 +62,47 @@ class WalletRepository:
         await db.refresh(wallet)
         return wallet
 
+
+    @staticmethod
+    async def lock_wallet(
+        db: AsyncSession,
+        wallet_id : int) -> Wallet | None:
+
+        stmt = (
+            select(Wallet)
+            .where(Wallet.id == wallet_id)
+            .with_for_update()
+            )
+
+        result = await db.execute(stmt)
+
+        return result.scalar_one_or_none()
+
+
+    @staticmethod
+    async def lock_wallet_by_number(
+        db: AsyncSession,
+        wallet_number: str) -> Wallet | None:
+
+        stmt = (
+            select(Wallet)
+            .where(Wallet.id == wallet_number)
+            .with_for_update()
+            )
+
+        result = await db.execute(stmt)
+
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def update_balance(
+        db: AsyncSession,
+        wallet: Wallet,
+        new_balance) -> Wallet:
+
+        wallet.balance = new_balance
+
+        await db.flush()
+        await db.refresh(wallet)
+
+        return wallet

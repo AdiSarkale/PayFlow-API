@@ -132,3 +132,23 @@ class NoWalletExistsException(AppException):
             message = "No Wallet Exists For User",
             error_code = 'NO_WALLET_EXISTS'
             )
+
+
+class SelfTransferException(AppException):
+
+    def __init__(self):
+        super.__init__(
+            status_code = 403,
+            message = "Cannot Transfer to self",
+            error_code = 'SELF_TRANSFER_ERROR'
+            )
+
+
+class CurrencyMissmatchException(AppException):
+
+    def __init__(self):
+        super.__init__(
+            status_code = 403,
+            message = "Currency is different of both wallets",
+            error_code = 'DIFFERENT_CURRENCY'
+            )
