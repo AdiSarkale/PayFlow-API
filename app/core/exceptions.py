@@ -87,3 +87,48 @@ class PermissionDeniedException(AppException):
         status_code = 403,
         error_code = 'PERMISSION_DENIED'
           )
+class WalletAlreadyExists(AppException):
+
+    def __init__(self):
+        super.__init__(
+            message = 'Wallet Already Exists',
+            status_code = 404,
+            error_code='WALLET_ALREADY_EXISTS'
+        )
+
+
+class WalletFrozenException(AppException):
+     def __init__(self):
+        super.__init__(
+            status_code = 403,
+            message = "Wallet is frozen",
+            error_code='WALLET_FROZEN'
+        )
+
+class WalletClosedException(AppException):
+
+    def __init__(self):
+            super.__init__(
+            status_code = 403,
+            message = "Wallet is closed",
+            error_code = 'WALLET_CLOSED'
+            )
+
+
+class InsufficientBalanceException(AppException):
+
+    def __init__(self):
+        super.__init__(
+            status_code = 422,
+            message = "Insufficient wallet balance",
+            error_code = 'INSUFFICIENT_BALANCE'
+            )
+
+class NoWalletExistsException(AppException):
+
+    def __init__(self):
+        super.__init__(
+            status_code = 404,
+            message = "No Wallet Exists For User",
+            error_code = 'NO_WALLET_EXISTS'
+            )

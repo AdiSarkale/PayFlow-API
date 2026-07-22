@@ -13,3 +13,18 @@ class WalletStatus(str,Enum):
     ACTIVE = 'ACTIVE'
     FROZEN = 'FROZEN'
     CLOSED = 'CLOSED'
+
+class TransactionTypes(str,Enum):
+    TRANSFER = 'TRANSFER'
+    DEPOSIT = 'DEPOSIT'
+    WITHDRAW = 'WITHDRAW'
+    REFUND = 'REFUND'
+    REVERSAL = 'REVERSAL'
+    FEE = 'FEE'
+
+class TransactionStatus(str,Enum):
+    PENDING = 'PENDING'
+    PROCESSING = 'PROCESSING'
+    SUCCESS = 'SUCCESS'
+    FAILED = 'FAILED'
+    REVERSED = 'REVERSED'
