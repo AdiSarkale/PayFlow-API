@@ -4,6 +4,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 from app.models.Enums import UserRole
 from datetime import datetime
+from typing import List
 
 
 
@@ -21,3 +22,5 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), server_onupdate=func.now())
 
     wallet = relationship('Wallet', back_populates='user', uselist=False)
+    idepotency_keys = relationship('Idem', back_populates='user', cascade=['all','delete-orphan'])
+

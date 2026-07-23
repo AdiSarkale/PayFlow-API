@@ -28,3 +28,11 @@ class TransactionStatus(str,Enum):
     SUCCESS = 'SUCCESS'
     FAILED = 'FAILED'
     REVERSED = 'REVERSED'
+
+
+class IdempotencyStatus(str,Enum):
+    PROCESSING = 'PROCESSING'
+    SUCCESS = 'SUCCESS'
+    FAILED = 'FAILED'
+
+
