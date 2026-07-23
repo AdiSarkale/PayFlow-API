@@ -63,7 +63,7 @@ class TransactionService:
                 sender_wallet_number = sender.wallet_number,
                 receiver_wallet_number = receiver.wallet_number,
                 amount = amount,
-                currecy = sender.currency,
+                currency = sender.currency,
                 type = TransactionTypes.TRANSFER,
                 status = TransactionStatus.SUCCESS,
                 description = description
@@ -74,7 +74,7 @@ class TransactionService:
 
             await db.commit()
 
-            return Transaction
+            return transaction
         except Exception:
             await db.rollback()
             raise

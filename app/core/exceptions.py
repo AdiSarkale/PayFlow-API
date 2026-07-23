@@ -82,7 +82,7 @@ class InvalidTokenException(AppException):
 class PermissionDeniedException(AppException):
 
     def __init__(self):
-        super.__init__(
+        super().__init__(
         message = 'Permission Denied',
         status_code = 403,
         error_code = 'PERMISSION_DENIED'
@@ -90,7 +90,7 @@ class PermissionDeniedException(AppException):
 class WalletAlreadyExists(AppException):
 
     def __init__(self):
-        super.__init__(
+        super().__init__(
             message = 'Wallet Already Exists',
             status_code = 404,
             error_code='WALLET_ALREADY_EXISTS'
@@ -99,7 +99,7 @@ class WalletAlreadyExists(AppException):
 
 class WalletFrozenException(AppException):
      def __init__(self):
-        super.__init__(
+        super().__init__(
             status_code = 403,
             message = "Wallet is frozen",
             error_code='WALLET_FROZEN'
@@ -108,7 +108,7 @@ class WalletFrozenException(AppException):
 class WalletClosedException(AppException):
 
     def __init__(self):
-            super.__init__(
+            super().__init__(
             status_code = 403,
             message = "Wallet is closed",
             error_code = 'WALLET_CLOSED'
@@ -118,7 +118,7 @@ class WalletClosedException(AppException):
 class InsufficientBalanceException(AppException):
 
     def __init__(self):
-        super.__init__(
+        super().__init__(
             status_code = 422,
             message = "Insufficient wallet balance",
             error_code = 'INSUFFICIENT_BALANCE'
@@ -127,7 +127,7 @@ class InsufficientBalanceException(AppException):
 class NoWalletExistsException(AppException):
 
     def __init__(self):
-        super.__init__(
+        super().__init__(
             status_code = 404,
             message = "No Wallet Exists For User",
             error_code = 'NO_WALLET_EXISTS'
@@ -137,7 +137,7 @@ class NoWalletExistsException(AppException):
 class SelfTransferException(AppException):
 
     def __init__(self):
-        super.__init__(
+        super().__init__(
             status_code = 403,
             message = "Cannot Transfer to self",
             error_code = 'SELF_TRANSFER_ERROR'
@@ -147,8 +147,26 @@ class SelfTransferException(AppException):
 class CurrencyMissmatchException(AppException):
 
     def __init__(self):
-        super.__init__(
+        super().__init__(
             status_code = 403,
             message = "Currency is different of both wallets",
             error_code = 'DIFFERENT_CURRENCY'
+            )
+
+class NoSuchTransaction(AppException):
+
+    def __init__(self):
+        super().__init__(
+            status_code = 404,
+            message = "No Transaction Found with that reference number",
+            error_code = 'NO_SUCH_REFERENCE'
+            )
+
+class NoTransactionsFoundException(AppException):
+
+    def __init__(self):
+        super().__init__(
+            status_code = 404,
+            message = "No Transaction Found",
+            error_code = 'NO_TRANSACTIONS'
             )

@@ -30,7 +30,7 @@ class TransactionRepository:
             select(Transaction)
             .where(Transaction.reference == reference_number)
             )
-        query = db.execute(stmt)
+        query = await db.execute(stmt)
 
         return query.scalar_one_or_none()
 
@@ -49,6 +49,8 @@ class TransactionRepository:
             .offset(offset)
             .limit(limit)
             )
+
+        print("THIS IS THE STMT :",stmt)
 
         result = await db.execute(stmt)
 
