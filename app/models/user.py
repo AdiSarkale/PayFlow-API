@@ -22,5 +22,5 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), server_onupdate=func.now())
 
     wallet = relationship('Wallet', back_populates='user', uselist=False)
-    idepotency_keys = relationship('Idem', back_populates='user', cascade=['all','delete-orphan'])
+    idempotency_keys = relationship('Idempotency', back_populates='user', cascade=['all','delete-orphan'])
 

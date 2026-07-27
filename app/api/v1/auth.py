@@ -14,6 +14,7 @@ router = APIRouter(prefix='/auth',tags=['Authentication'])
 async def register(
     data: RegisterRequest,
     db: AsyncSession = Depends(get_db)
+    # idem_key: Header()
     ):
        return await AuthService.create_user(db,data)
 

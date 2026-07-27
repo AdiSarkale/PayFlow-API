@@ -20,3 +20,4 @@ class Idempotency(Base):
     created_at : Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     user = relationship('User', back_populates='idempotency_keys')
+

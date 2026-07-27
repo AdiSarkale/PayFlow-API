@@ -170,3 +170,37 @@ class NoTransactionsFoundException(AppException):
             message = "No Transaction Found",
             error_code = 'NO_TRANSACTIONS'
             )
+
+class  IdempotencyConflictException(AppException):
+    def __init__(self):
+        super().__init__(
+            status_code = 409,
+            message='Idempotency Conflict',
+            error_code = 'IDEMPOTENCY_CONFLICT'
+            )
+
+
+class  IdempotencyKeyException(AppException):
+    def __init__(self):
+        super().__init__(
+            status_code = 409,
+            message='Idempotency Key Conflict',
+            error_code = 'IDEMPOTENCY_KEY_CONFLICT'
+            )
+
+
+class  RequestAlreadyProcessingException(AppException):
+    def __init__(self):
+        super().__init__(
+            status_code = 401,
+            message='Requesst is already processing',
+            error_code = 'REQUEST_ALREADY_PROCESSING'
+            )
+class PreviousRequestFailedException(AppException):
+        def __init__(self):
+            super().__init__(
+                status_code = 405,
+                message='Previous Request was failed',
+                error_code = 'PREVIOUS_REQUEST_FAILED'
+                )
+

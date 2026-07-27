@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status, APIRouter
+from fastapi import Depends, HTTPException, status, APIRouter, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -21,6 +21,7 @@ router = APIRouter(prefix='/transactions', tags=['Transactions'])
 @router.post('/transfer', response_model=ApiResponse[TransferResponse])
 async def transfer_money(
     request: TransferRequest,
+    idempotency_key =Header(...,alias='Idempotency-Key'),
     db: AsyncSession = Depends(get_db),
     current_user = Depends(get_current_user)
     ):
@@ -30,6 +31,7 @@ async def transfer_money(
     try:
         transactions = await TransactionService.transfer_money(
             db,
+            idempotency_key=idempotency_key,
             sender_wallet=sender_wallet,
             receiver_wallet_number= request.receiver_wallet_number,
             amount = request.amount,
