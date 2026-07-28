@@ -18,6 +18,7 @@ class Idempotency(Base):
     transaction_reference: Mapped[str] = mapped_column(String(255),nullable=True)
     status: Mapped[IdempotencyStatus] = mapped_column(SQLEnum(IdempotencyStatus, name='idempotencystatus',create_type=False), nullable=False, default=IdempotencyStatus.PROCESSING)
     created_at : Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at : Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 
     user = relationship('User', back_populates='idempotency_keys')
 

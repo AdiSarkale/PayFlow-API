@@ -2,7 +2,8 @@ import bcrypt
 from datetime import datetime, timedelta, timezone
 from jose import jwt, JWTError
 from app.core.config import settings
-from app.core.exceptions import InvalidCredentialsException
+from app.core.exceptions import InvalidCredentialsException, UnAuthorizedAccessException
+from app.services.redis_service import RedisService
 import uuid
 
 class PasswordHasher:
@@ -49,6 +50,13 @@ class JWTManager:
     def verify_token(token: str):
         try:
             payload = jwt.decode(token,settings.SECRET_KEY,algorithms=[settings.ALGORITHM])
+
+            jti = payload['jti']
+
+            blacklisted = RedisService.is_blacklisted(jti)
+
+            if blacklisted:
+                raise UnAuthorizedAccessException()
 
             return payload
         except JWTError as e:

@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     SECRET_KEY : str
     ALGORITHM : str
 
+    REDIS_HOST: str = 'redis'
+    REDIS_PORT : int = 6379
+    REDIS_DB: int = 0
+
     ACCESS_TOKEN_EXPIRE_MINUTES : int
 
     model_config = SettingsConfigDict(

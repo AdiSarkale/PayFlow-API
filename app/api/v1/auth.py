@@ -8,6 +8,8 @@ from app.services.auth_service import AuthService
 from app.schemas.common import ApiResponse
 from app.dependencies.auth import get_current_user
 
+from app.dependencies.auth import oauth2_scheme
+
 router = APIRouter(prefix='/auth',tags=['Authentication'])
 
 @router.post('/register',response_model=ApiResponse[UserResponse])
@@ -49,3 +51,16 @@ async def me(
     ):
 
     return ApiResponse(success=True, message='User Data Fetched', data=current_user)
+
+
+@router.post('/logout', response_model=ApiResponse)
+async def logout(token: str = Depends(oauth2_scheme)):
+
+    response = await AuthService.logout(token)
+
+    if response:
+        return ApiResponse(success=True,message='Logout Successfull', data=None)
+
+    return ApiResponse(success=False, message='Logout Unsuccessfull', data=None)
+
+

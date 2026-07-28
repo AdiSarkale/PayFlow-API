@@ -1,12 +1,14 @@
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import Header
+from datetime import datetime, timezone, timedelta
+from sqlalchemy.exc import IntegrityError
 
 
 from app.models.transaction import Transaction
 from app.models.Enums import TransactionStatus, TransactionTypes
 from app.repositories.transaction_repo import TransactionRepository
 from app.repositories.wallet_repository import WalletRepository
+
 from app.core.exceptions import (NoWalletExistsException,
                                     SelfTransferException,
                                     InsufficientBalanceException,
@@ -15,6 +17,8 @@ from app.core.exceptions import (NoWalletExistsException,
                                     IdempotencyKeyException,
                                     PreviousRequestFailedException,
                                     RequestAlreadyProcessingException)
+
+
 from app.utils.transaction_reference import TransactionReferenceGenerator
 from app.core.hash_generator import HashGenerator
 from app.repositories.idempotency_repo import IdempotencyRepository
@@ -36,8 +40,8 @@ class TransactionService:
         try:
 
             request_hash = await HashGenerator.generate(
-                f'{sender_wallet.wallet_number}'
-                f'{receiver_wallet_number}'
+                f'{sender_wallet.wallet_number}:'
+                f'{receiver_wallet_number}:'
                 f'{amount}'
                 )
 
@@ -56,22 +60,29 @@ class TransactionService:
 
                     return transaction
 
+                if record.status == IdempotencyStatus.PROCESSING and record.updated_at < datetime.now(timezone.utc) - timedelta(minutes=2):
+                    record.status = IdempotencyStatus.FAILED
+                    await db.flush()
+                    raise PreviousRequestFailedException()
+
                 if record.status == IdempotencyStatus.PROCESSING:
                     raise RequestAlreadyProcessingException()
 
                 if record.status == IdempotencyStatus.FAILED:
                     raise PreviousRequestFailedException()
 
-
-            record = await IdempotencyRepository.create(
-                db,
-                Idempotency(
-                    key=idempotency_key,
-                    user_id = sender_wallet.user_id,
-                    request_hash = request_hash,
-                    status = IdempotencyStatus.PROCESSING
+            try:
+                record = await IdempotencyRepository.create(
+                    db,
+                    Idempotency(
+                        key=idempotency_key,
+                        user_id = sender_wallet.user_id,
+                        request_hash = request_hash,
+                        status = IdempotencyStatus.PROCESSING
+                        )
                     )
-                )
+            except IntegrityError:
+                await db.rollback()
             receiver = await WalletRepository.get_by_wallet_number(db,receiver_wallet_number)
 
             if receiver is None:

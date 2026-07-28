@@ -7,10 +7,8 @@ from app.schemas.transaction import TransactionResponse, TransferResponse, Trans
 
 from app.services.transaction_service import TransactionService
 from app.repositories.transaction_repo import TransactionRepository
-from app.repositories.wallet_repository import WalletRepository
 from app.services.wallet_service import WalletService
 from app.dependencies.auth import get_current_user
-from app.models.user import User
 from app.schemas.common import ApiResponse
 from app.core.exceptions import NoSuchTransaction, NoTransactionsFoundException
 

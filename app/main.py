@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.logging import logger
+from app.core.redis import RedisManager
 from app.db.session import SessionLocal
 from app.db.connection import engine
 from app.db.health import check_database
@@ -15,17 +16,13 @@ from app.api.v1 import api_router, wallet_router, transaction_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info('Starting PayFlow API...')
 
+    await RedisManager.connect()
     database_connected = check_database(engine)
-    if database_connected:
-        logger.info("Database Connected")
-    else:
-        logger.error("Database Connection Failed")
 
     yield
 
-    logger.info('Shutting Down')
+    await RedisManager.disconnect()
 
 
 app = FastAPI(
@@ -66,3 +63,18 @@ async def health():
         "database": database,
         "version": settings.VERSION,
     }
+
+
+@app.get('/redis_test')
+async def test_redis():
+
+    await RedisManager.client.set(
+        'framework',
+        'FastAPI'
+        )
+
+    value = await RedisManager.client.get(
+        'framework'
+        )
+
+    return {'redis' : value}

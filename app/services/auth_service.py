@@ -5,8 +5,9 @@ from app.models.user import User
 from app.schemas.auth import RegisterRequest,LoginRequest,UserResponse, LoginResponse
 from app.utils.security import PasswordHasher, JWTManager
 from app.core.exceptions import EmailAlreadyExistsException,UsernameAlreadyExistsException, InvalidCredentialsException, UserInactiveException
+from app.core.redis import RedisManager
 from app.schemas.common import ApiResponse
-
+from datetime import datetime, timezone
 
 class AuthService:
 
@@ -59,3 +60,20 @@ class AuthService:
 
 
         return LoginResponse(access_token=token,token_type= "Bearer")
+
+    @staticmethod
+    async def logout(token: str):
+        payload = JWTManager.decode(token)
+
+        jti = payload['jti']
+        exp = payload['exp']
+
+        now = int(datetime.now(timezone.utc).timestamp())
+
+        expire_in = exp - now
+
+
+        await RedisManager.client.set(
+            jti,expire_in )
+
+        return True

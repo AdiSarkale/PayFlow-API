@@ -84,7 +84,7 @@ class PermissionDeniedException(AppException):
     def __init__(self):
         super().__init__(
         message = 'Permission Denied',
-        status_code = 403,
+        status_code = 401,
         error_code = 'PERMISSION_DENIED'
           )
 class WalletAlreadyExists(AppException):
@@ -92,7 +92,7 @@ class WalletAlreadyExists(AppException):
     def __init__(self):
         super().__init__(
             message = 'Wallet Already Exists',
-            status_code = 404,
+            status_code = status.HTTP_409_CONFLICT,
             error_code='WALLET_ALREADY_EXISTS'
         )
 
@@ -109,7 +109,7 @@ class WalletClosedException(AppException):
 
     def __init__(self):
             super().__init__(
-            status_code = 403,
+            status_code = 409,
             message = "Wallet is closed",
             error_code = 'WALLET_CLOSED'
             )
@@ -119,7 +119,7 @@ class InsufficientBalanceException(AppException):
 
     def __init__(self):
         super().__init__(
-            status_code = 422,
+            status_code = 406,
             message = "Insufficient wallet balance",
             error_code = 'INSUFFICIENT_BALANCE'
             )
@@ -138,7 +138,7 @@ class SelfTransferException(AppException):
 
     def __init__(self):
         super().__init__(
-            status_code = 403,
+            status_code = 406,
             message = "Cannot Transfer to self",
             error_code = 'SELF_TRANSFER_ERROR'
             )
@@ -174,7 +174,7 @@ class NoTransactionsFoundException(AppException):
 class  IdempotencyConflictException(AppException):
     def __init__(self):
         super().__init__(
-            status_code = 409,
+            status_code = 422,
             message='Idempotency Conflict',
             error_code = 'IDEMPOTENCY_CONFLICT'
             )
@@ -183,7 +183,7 @@ class  IdempotencyConflictException(AppException):
 class  IdempotencyKeyException(AppException):
     def __init__(self):
         super().__init__(
-            status_code = 409,
+            status_code = 422,
             message='Idempotency Key Conflict',
             error_code = 'IDEMPOTENCY_KEY_CONFLICT'
             )
@@ -192,10 +192,12 @@ class  IdempotencyKeyException(AppException):
 class  RequestAlreadyProcessingException(AppException):
     def __init__(self):
         super().__init__(
-            status_code = 401,
+            status_code = 422,
             message='Requesst is already processing',
             error_code = 'REQUEST_ALREADY_PROCESSING'
             )
+
+
 class PreviousRequestFailedException(AppException):
         def __init__(self):
             super().__init__(
@@ -204,3 +206,10 @@ class PreviousRequestFailedException(AppException):
                 error_code = 'PREVIOUS_REQUEST_FAILED'
                 )
 
+class UnAuthorizedAccessException(AppException):
+        def __init__(self):
+            super().__init__(
+                status_code = 401,
+                message='Unauthorized Access',
+                error_code = 'UNAUTHORIZED_ACCESS'
+                )
