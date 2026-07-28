@@ -24,6 +24,7 @@ from app.core.hash_generator import HashGenerator
 from app.repositories.idempotency_repo import IdempotencyRepository
 from app.models.Enums import IdempotencyStatus
 from app.models.idempotency import Idempotency
+from app.repositories.redis_repository import RedisRepository
 
 
 class TransactionService:
@@ -136,6 +137,9 @@ class TransactionService:
 
             await IdempotencyRepository.mark_success(db,record,transaction.reference)
             await db.commit()
+
+            await RedisRepository.delete(f'wallet:user_id:{sender.user_id}')
+            await RedisRepository.delete(f'wallet:user_id:{receiver.user_id}')
 
             return transaction
         except Exception:

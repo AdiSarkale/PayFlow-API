@@ -28,7 +28,6 @@ async def get_current_user(
         raise UserNotFoundException()
     if not user.is_active:
         raise UserInactiveException()
-
     return user
 
 async def require_roles(roles : List[UserRole]):

@@ -8,6 +8,9 @@ from app.core.exceptions import EmailAlreadyExistsException,UsernameAlreadyExist
 from app.core.redis import RedisManager
 from app.schemas.common import ApiResponse
 from datetime import datetime, timezone
+from app.repositories.redis_repository import RedisRepository
+from app.utils.security import JWTManager
+from app.services.redis_service import RedisService
 
 class AuthService:
 
@@ -58,6 +61,8 @@ class AuthService:
 
         token = JWTManager.create_access_token(user.id,user.role.value)
 
+        # await RedisRepository.set(key=f'user:{user.id}',value=f'{user.id}',ttl=300)
+
 
         return LoginResponse(access_token=token,token_type= "Bearer")
 
@@ -65,15 +70,12 @@ class AuthService:
     async def logout(token: str):
         payload = JWTManager.decode(token)
 
-        jti = payload['jti']
-        exp = payload['exp']
-
-        now = int(datetime.now(timezone.utc).timestamp())
-
-        expire_in = exp - now
+        jti = JWTManager.get_jti(payload)
+        expire_in = JWTManager.get_remaining_seconds(payload)
 
 
-        await RedisManager.client.set(
-            jti,expire_in )
+        # await RedisRepository.set(
+        #     key=f'blacklist:{jti}',value=1,ttl=expire_in )
 
+        await RedisService.blacklist_token(jti,expire_in)
         return True

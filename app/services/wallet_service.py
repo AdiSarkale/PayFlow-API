@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from decimal import Decimal
+import json
 
 
 from app.models.wallet import Wallet
@@ -8,6 +9,8 @@ from app.repositories.auth_repository import AuthRepository
 from app.core.exceptions import UserNotFoundException, WalletAlreadyExists, NoWalletExistsException
 from app.core.waller_generator import WalletNumberGenerator
 from app.models.Enums import WalletStatus, Currency
+from app.repositories.redis_repository import RedisRepository
+from app.schemas.wallet import WalletResponse
 
 class WalletService:
 
@@ -39,7 +42,7 @@ class WalletService:
 
             await db.commit()
 
-            return wallet
+            return WalletResponse.model_validate(wallet)
         except Exception:
             await db.rollback()
             raise
@@ -48,12 +51,20 @@ class WalletService:
     @staticmethod
     async def get_wallet_by_user(db:AsyncSession, user_id: int):
         try:
+            cached = RedisRepository.get(f'wallet:user_id:{user_id}')
+
+            if cached:
+                return WalletResponse.model_validate_json(cached)
+
             wallet = await WalletRepository.get_by_user(db,user_id)
 
             if not wallet:
                 raise NoWalletExistsException()
 
-            return wallet
+            wallet_json = WalletResponse.model_validate(wallet).model_dump_json()
+            await RedisRepository.set(key=f'wallet:user_id:{user_id}', value=wallet_json, ttl=300)
+
+            return WalletResponse.model_validate(wallet)
         except Exception:
             raise
 
@@ -65,7 +76,7 @@ class WalletService:
             if not wallet:
                 raise NoWalletExistsException()
 
-            return wallet
+            return WalletResponse.model_validate(wallet)
         except Exception:
             raise
 
@@ -77,7 +88,7 @@ class WalletService:
             if not wallet:
                 raise NoWalletExistsException()
 
-            return wallet
+            return WalletResponse.model_validate(wallet)
         except Exception:
             raise
 
@@ -85,6 +96,10 @@ class WalletService:
     async def freeze_wallet(db: AsyncSession, user_id: int):
 
         try:
+            cached = await RedisRepository.get(f'wallet;user_id:{user_id}')
+
+            if cached:
+                return WalletResponse.model_validate_json(cached)
             wallet = await WalletRepository.get_by_user(db,user_id)
 
             if not wallet:
@@ -97,7 +112,12 @@ class WalletService:
             await db.commit()
 
             await db.refresh(wallet)
-            return wallet
+
+            await RedisRepository.delete(
+                f"wallet:user:{user_id}"
+            )
+
+            return WalletResponse.model_validate(wallet)
 
         except Exception:
             await db.rollback()
@@ -107,6 +127,10 @@ class WalletService:
     async def active_wallet(db: AsyncSession, user_id: int):
 
         try:
+            cached = await RedisRepository.get(f'wallet;user_id:{user_id}')
+
+            if cached:
+                return WalletResponse.model_validate_json(cached)
             wallet = await WalletRepository.get_by_user(db,user_id)
 
             if not wallet:
@@ -119,7 +143,11 @@ class WalletService:
             await db.commit()
 
             await db.refresh(wallet)
-            return wallet
+
+            await RedisRepository.delete(
+                f"wallet:user:{user_id}"
+            )
+            return WalletResponse.model_validate(wallet)
 
         except Exception:
             await db.rollback()
@@ -129,6 +157,10 @@ class WalletService:
     async def close_wallet(db: AsyncSession, user_id: int):
 
         try:
+            cached = await RedisRepository.get(f'wallet;user_id:{user_id}')
+
+            if cached:
+                return WalletResponse.model_validate_json(cached)
             wallet = await WalletRepository.get_by_user(db,user_id)
 
             if not wallet:
@@ -141,7 +173,11 @@ class WalletService:
             await db.commit()
 
             await db.refresh(wallet)
-            return wallet
+
+            await RedisRepository.delete(
+                f"wallet:user:{user_id}"
+            )
+            return WalletResponse.model_validate(wallet)
 
         except Exception:
             await db.rollback()

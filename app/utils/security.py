@@ -63,3 +63,21 @@ class JWTManager:
             print(e)
             raise InvalidCredentialsException()
 
+    @staticmethod
+    async def get_jti(payload):
+
+        return payload['jti']
+
+    @staticmethod
+    async def get_remaining_seconds(payload):
+
+        exp = payload['exp']
+        now = now = int(datetime.now(timezone.utc).timestamp())
+
+        return exp-now
+
+    @staticmethod
+    async def get_user_id(payload):
+
+        return payload['sub']
+

@@ -22,7 +22,7 @@ async def create_wallet(
     return ApiResponse(
         success = True,
         message='Wallet Created Successfully',
-        data=WalletResponse.model_validate(wallet)
+        data=wallet
         )
 
 
@@ -37,7 +37,7 @@ async def get_wallet(
     return ApiResponse(
         success=True,
         message='Wallet Fetched Successfully',
-        data= WalletResponse.model_validate(wallet)
+        data= wallet
         )
 
 @router.get('/{id}',response_model=ApiResponse[WalletResponse])
@@ -51,7 +51,7 @@ async def get_wallet_by_id(
     return ApiResponse(
         success = True,
         message = 'Wallet Fetched Successfully',
-        data= WalletResponse.model_validate(wallet)
+        data= wallet
         )
 
 # @router.get('/',response_model=ApiResponse[WalletResponse])
@@ -65,7 +65,7 @@ async def get_wallet_by_id(
 #     return ApiResponse(
 #         success = True,
 #         message = 'Wallet Fetched Successfully',
-#         data= WalletResponse.model_validate(wallet)
+#         data= wallet
 #         )
 
 @router.patch('/freeze/{id}',response_model=ApiResponse[WalletResponse])
@@ -75,7 +75,7 @@ async def freezing_wallet(db:AsyncSession = Depends(get_db),current_user = Depen
     return ApiResponse(
         success=True,
         message='Wallet Frozen',
-        data=WalletResponse.model_validate(wallet)
+        data=wallet
         )
 
 @router.patch('/close/{id}',response_model=ApiResponse[WalletResponse])
@@ -85,7 +85,7 @@ async def closed_wallet(db:AsyncSession = Depends(get_db),current_user = Depends
     return ApiResponse(
         success=True,
         message='Wallet Frozen',
-        data=WalletResponse.model_validate(wallet)
+        data=wallet
         )
 
 @router.patch('/activate/{id}',response_model=ApiResponse[WalletResponse])
@@ -95,5 +95,5 @@ async def activate_wallet(db:AsyncSession = Depends(get_db),current_user = Depen
     return ApiResponse(
         success=True,
         message='Wallet Frozen',
-        data=WalletResponse.model_validate(wallet)
+        data=wallet
         )

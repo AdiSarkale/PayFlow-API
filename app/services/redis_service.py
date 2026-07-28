@@ -1,4 +1,4 @@
-from app.core.redis import RedisManager
+from app.repositories.redis_repository import RedisRepository
 
 
 class RedisService:
@@ -9,7 +9,7 @@ class RedisService:
         expire_in: int
         ):
 
-        await RedisManager.client.setex(
+        await RedisRepository.set(
             name = f'blacklisted:{jti}',
             time=expire_in,
             value='1'
@@ -19,7 +19,7 @@ class RedisService:
     @staticmethod
     async def is_blacklisted(jti: str) -> bool:
 
-        value = await RedisManager.get(f'blacklisted:{jti}')
+        value = await RedisRepository.get(f'blacklisted:{jti}')
 
 
         return value is not None
